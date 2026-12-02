@@ -483,7 +483,7 @@ body.v-sales #presets button[data-p="today"],body.v-sales #presets button[data-p
         <button data-p="today">Сегодня</button><button data-p="yesterday">Вчера</button><button data-p="7">7 дней</button><button data-p="30">30 дней</button><button data-p="month">Месяц</button>
       </div>
       <div class="dates"><input class="field" type="date" id="from" aria-label="С даты"><span class="dim">—</span><input class="field" type="date" id="to" aria-label="По дату"></div>
-      <select class="field" id="doctor" aria-label="Филиал или врач"><option value="">Все филиалы</option><optgroup label="Филиал"><option value="br:ala">Алматы</option><option value="br:akt">Ақтау</option><option value="br:cit">Шымкент</option></optgroup><optgroup label="Врач / кампания"><option value="g:talip">Талип</option><option value="g:mehmet">Мехмет</option><option value="g:alatraf">Алматы посты</option><option value="g:erol">Эрол</option><option value="g:ali">Али Кескин</option><option value="g:aktau">Ақтау жалпы</option><option value="g:shym">Шымкент</option></optgroup></select>
+      <select class="field" id="doctor" aria-label="Филиал или врач"><option value="">Все филиалы</option><optgroup label="Филиал"><option value="br:ala">Алматы</option><option value="br:akt">Ақтау</option><option value="br:cit">Шымкент</option></optgroup><optgroup label="Врач / кампания"><option value="g:talip">Талип · Алматы</option><option value="g:mehmet">Мехмет · Алматы</option><option value="g:smile">Лазер SMILE · Алматы</option><option value="g:diag">Диагноз · Алматы</option><option value="g:alatraf">Алматы посты</option><option value="g:erol">Эрол · Ақтау</option><option value="g:ali">Али Кескин · Ақтау</option><option value="g:aktau">Ақтау жалпы</option><option value="g:shym">Қадір · Шымкент</option><option value="g:ulash">Ұлаш · Шымкент</option></optgroup></select>
       <button class="btn" id="salesPdf" type="button" hidden><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M12 11v6M9 14l3 3 3-3"/></svg>PDF</button>
       <button class="btn" id="refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Обновить</button>
     </div></header>
@@ -683,10 +683,10 @@ async function load(){
     if(error)throw error;
     S.thumbs=(th&&th.data)||{};S.fx=(fx&&fx.data&&fx.data.latest)?fx.data:null;
     const d=data||{};
-    Object.assign(S,{perf:d.perf||[],daily:d.daily||[],codes:d.codes||[],stages:d.stages||[],log:d.log||[],chats:d.chats||[],unmatched:d.unmatched||[],channels:d.channels||[],loaded:true});
+    Object.assign(S,{perf:d.perf||[],daily:d.daily||[],dailyCode:d.daily_code||null,codes:d.codes||[],stages:d.stages||[],log:d.log||[],chats:d.chats||[],unmatched:d.unmatched||[],channels:d.channels||[],loaded:true});
     if(S.from<TRACK_FROM)notice("","Чаты WhatsApp считаются с 14.11.","Расход, переписки Meta и все записи amoCRM есть и за более ранние дни, а лиды (с кодом и без) и записи из чатов — только с 14.11.");else notice();
   }catch(e){const[t,x]=errorCopy(e);notice("bad",t,x)}
-  b.classList.remove("spin");render();if(S.view==="report"&&!REP.data)loadReport($("#repMonth").value);
+  b.classList.remove("spin");render();if(S.view==="report")loadReport($("#repMonth").value);
   if(S.view==="sales")loadSales(true);if(S.view==="plan")loadPlan();
 }
 
@@ -729,14 +729,16 @@ function renderFeed(){
 }
 
 // все записи amoCRM за период с учётом фильтра (филиал или филиал врача)
-function crmAgg(k){let br="";if(S.doctor){const[t,v]=S.doctor.split(":");br=t==="br"?v:((GROUPS.find(g=>g.id===v)||{}).br||"")}
-  const acc=br?BRANCH_CODE[br]:null;return(S.crm||[]).filter(r=>!acc||r.acc===acc).reduce((n,r)=>n+Number(r[k]||0),0)}
+function crmRows(){let br="";if(S.doctor){const[t,v]=S.doctor.split(":");br=t==="br"?v:((GROUPS.find(g=>g.id===v)||{}).br||"")}
+  const acc=br?BRANCH_CODE[br]:null;return(S.crm||[]).filter(r=>!acc||r.acc===acc)}
+function crmAgg(k){return crmRows().reduce((n,r)=>n+Number(r[k]||0),0)}
+// расход в тенге по филиалам: если у филиала нет суммы в тенге, пересчёт его долларов по среднему курсу
+function crmKzt(){const fx=(S.fx&&Number(S.fx.avg))||rate();return crmRows().reduce((n,r)=>n+(Number(r.spend_kzt)||Number(r.spend_usd||0)*fx),0)}
 function renderOverview(R){
   const spendC=sum(R,"spendK"),convC=sum(R,"conversations"),leads=sum(R,"leads"),booked=sum(R,"booked");
   // вся реклама филиала (с кодом и без); для фильтра по врачу остаются только его объявления
-  const grp=!!S.doctor&&S.doctor.startsWith("g:"),hasAll=!grp&&(S.crm||[]).some(r=>Number(r.spend_usd)>0);
-  const fxA=(S.fx&&Number(S.fx.avg))||rate();
-  const spend=hasAll?(crmAgg("spend_kzt")||crmAgg("spend_usd")*fxA):spendC,conv=hasAll?crmAgg("conv_all"):convC,usdAll=hasAll?crmAgg("spend_usd"):sum(R,"spend");
+  const grp=!!S.doctor&&S.doctor.startsWith("g:"),hasAll=!grp&&crmRows().some(r=>Number(r.spend_usd)>0);
+  const spend=hasAll?crmKzt():spendC,conv=hasAll?crmAgg("conv_all"):convC,usdAll=hasAll?crmAgg("spend_usd"):sum(R,"spend");
   const days=Math.round((new Date(S.to)-new Date(S.from))/864e5)+1;
   const grp0=!!S.doctor&&S.doctor.startsWith("g:");
   const allB=grp0?booked:crmAgg("booked"),unc=grp0?0:crmAgg("chats_uncoded"),uncB=grp0?0:crmAgg("chat_booked_uncoded"),chatB=booked+uncB;
@@ -771,8 +773,9 @@ function renderOverview(R){
       <div><dt>С кодом</dt><dd>${fmt(ld)}</dd></div><div><dt>Записались</dt><dd>${fmt(bk)}</dd></div>
       <div class="wide"><dt>Цена записи</dt><dd>${bk?money(sp/bk):'<span class="dim" style="font-weight:400;font-size:14px;font-family:var(--f-body)">записей пока нет</span>'}</dd></div></dl>
       <div><div class="share-l"><span>Чаты с кодом от переписок</span><span>${cv?Math.min(100,Math.round(ld/cv*100)):0}%</span></div><div class="share"><i style="width:${cv?Math.min(100,ld/cv*100):0}%"></i></div></div></div>`}).join("");
-  const st=[["Переписки в Meta",conv],["Написали текст шаблона",leads],["Записан на приём",booked]];
-  $("#funnel").innerHTML=st.map(([t,n],i)=>{const prev=i?st[i-1][1]:0;const w=conv?(n?Math.max(2,n/conv*100):0):0;
+  // воронка — только объявления с кодом: иначе переписки объявлений без кода занижают проценты
+  const st=[["Переписки в Meta",convC],["Написали текст шаблона",leads],["Записан на приём",booked]];
+  $("#funnel").innerHTML=st.map(([t,n],i)=>{const prev=i?st[i-1][1]:0;const w=convC?(n?Math.max(2,n/convC*100):0):0;
     return `<div class="fstep"><div class="row"><span>${t}</span><b>${fmt(n)}</b></div><div class="bar"><i style="width:${w}%"></i></div><div class="pct">${i?(prev?Math.round(n/prev*100)+"% от предыдущего шага":"—"):"&nbsp;"}</div></div>`}).join("");
   renderChart();renderExtra(R,spend);
   const withSpend=R.filter(r=>r.spendK>0);
@@ -784,9 +787,13 @@ function renderOverview(R){
 }
 
 function renderChart(){
-  const D=S.daily,W=780,H=230,pl=58,pr=36,pt=14,pb=28;
+  // с фильтром филиала/врача график строится по кодам этого фильтра (daily_code), без фильтра — общий ряд
+  let D=S.daily,sp,bk,ld;const W=780,H=230,pl=58,pr=36,pt=14,pb=28;
+  if(S.doctor&&S.dailyCode){const m={};for(const d of S.daily)m[d.day]={day:d.day,kzt:0,leads:0,booked:0};
+    for(const r of S.dailyCode){if(!inFilter(r.code))continue;const o=m[r.day]||(m[r.day]={day:r.day,kzt:0,leads:0,booked:0});o.kzt+=Number(r.kzt);o.leads+=Number(r.leads);o.booked+=Number(r.booked)}
+    D=Object.values(m).sort((a,b)=>a.day<b.day?-1:1);sp=D.map(d=>d.kzt);bk=D.map(d=>d.booked);ld=D.map(d=>d.leads)}
   if(!D.length){$("#chart").innerHTML=`<div class="empty">Нет данных за период.</div>`;return}
-  const sp=D.map(d=>(S.fx&&S.fx.daily&&S.fx.daily[d.day]!=null)?Number(S.fx.daily[d.day]):Number(d.spend)*rate()),bk=D.map(d=>Number(d.booked||0)),ld=D.map(d=>Number(d.leads||0));
+  if(!sp){sp=D.map(d=>(S.fx&&S.fx.daily&&S.fx.daily[d.day]!=null)?Number(S.fx.daily[d.day]):Number(d.spend)*rate());bk=D.map(d=>Number(d.booked||0));ld=D.map(d=>Number(d.leads||0))}
   const nice=m=>{if(m<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(m)));const f=m/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p};
   const ms=nice(Math.max(...sp)),ml=Math.max(4,Math.ceil(Math.max(...ld,...bk,1)/4)*4);
   const bw=(W-pl-pr)/D.length,y=(v,m)=>pt+(H-pt-pb)*(1-v/m);let g="";
@@ -840,7 +847,7 @@ function renderAds(R){
 function renderChats(){
   const C=S.chats.filter(c=>inFilter(c.ad_code));
   $("#chats tbody").innerHTML=C.length?C.map(c=>{const st=c.status_id?stageLabel(c.stage_name,c.status_id).replace(/^[^·]+· /,""):"Сделки ещё нет";
-    const cls=c.booked_at?"booked":Number(c.status_id)===143?"lost":"watch";
+    const cls=c.booked_at?"booked":[143,89693794,89696338].includes(Number(c.status_id))?"lost":"watch";
     return `<tr><td class="l">${dt(c.first_message_at)}</td>
     <td class="l"><div class="ad">${esc(c.name)}</div><div class="meta"><span class="code">${esc(c.ad_code)}</span> ${esc(c.adset_name||"")}</div></td>
     <td class="mono" data-l="Телефон">•••• ${esc(c.tail)}</td><td data-l="Этап"><span class="chip ${cls}">${esc(st)}</span></td></tr>`}).join("")
@@ -901,6 +908,7 @@ function roasHtml(R,spend){
 function crmHtml(){
   const N={ALA:"Алматы",SCO:"Ақтау",CIT:"Шымкент"};let only=null;
   if(S.doctor&&S.doctor.startsWith("br:"))only=BRANCH_CODE[S.doctor.slice(3)];
+  else if(S.doctor&&S.doctor.startsWith("g:"))only=BRANCH_CODE[(GROUPS.find(g=>g.id===S.doctor.slice(2))||{}).br]||null;
   const Z={booked:0,booked_ads:0,visited:0,in_stage:0,chats_coded:0,chats_uncoded:0,chat_booked_coded:0,chat_booked_uncoded:0,spend_usd:0};
   const A=["ALA","SCO","CIT"].filter(a=>!only||a===only).map(a=>({...Z,acc:a,...((S.crm||[]).find(r=>r.acc===a)||{})}));
   const T=k=>A.reduce((n,r)=>n+Number(r[k]||0),0);
