@@ -169,6 +169,7 @@ td .meta{font-size:12px;color:var(--muted);white-space:normal;max-width:320px;ma
 .cc .h b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .cc .msg{background:var(--sunk);border-radius:12px 12px 12px 3px;padding:8px 11px;font-size:13px}
 .cc .f{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.grp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}
 .group-h{font-family:var(--f-display);font-size:13px;margin:4px 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 
 .list .li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);min-width:0}
@@ -492,6 +493,7 @@ body.v-sales #presets button[data-p="today"],body.v-sales #presets button[data-p
 
       <section data-view="overview">
         <div class="kpis" id="kpis"></div>
+        <div class="grp-bar"><span class="group-h" style="margin:0">Кампании</span><div class="seg" id="grpMode" role="group" aria-label="Какие кампании показывать"><button type="button" data-m="on">Активные</button><button type="button" data-m="all">Все</button></div></div>
         <div class="groups" id="groups"></div>
         <div class="card"><h2>Воронка</h2><p class="sub">От переписки до записи на приём</p><div class="funnel funnel-h" id="funnel"></div></div>
         <div class="card">
@@ -620,7 +622,7 @@ const SB=window.supabase.createClient("https://kuovnefojyjxuquidbvn.supabase.co"
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const pad=n=>String(n).padStart(2,"0"), ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const S={view:"overview",preset:store.get("preset","7"),from:"",to:"",doctor:store.get("doctor",""),cur:store.get("cur2","USD"),rate:store.get("rate",500),target:store.get("target_b",10000),
-  q:"",vf:"",sf:"",sort:{k:"spendK",dir:-1},perf:[],daily:[],codes:[],stages:[],log:[],chats:[],mcp:null,loaded:false};
+  grpMode:store.get("grpMode","on"),q:"",vf:"",sf:"",sort:{k:"spendK",dir:-1},perf:[],daily:[],codes:[],stages:[],log:[],chats:[],mcp:null,loaded:false};
 if(!String(S.doctor).includes(":"))S.doctor="";
 const STAGE_NAMES={80710998:"Алматы · Неразобранное",80798278:"Алматы · Новая заявка",80711002:"Алматы · Квалификация",87970354:"Алматы · Нет ответа",87970358:"Алматы · Перезвонить позже",80798370:"Алматы · Записан на прием",87973114:"Алматы · Не пришел — перезапись",142:"Успешно",143:"Нереализовано",89693378:"Шымкент · Неразобранное",89693778:"Шымкент · Лиды",89693782:"Шымкент · Квалификация",89693786:"Шымкент · Записаны на приём",89693790:"Шымкент · Без ответа",89693794:"Шымкент · Отказали",89696238:"Шымкент · Операция болды",89696338:"Шымкент · Келмеді"};
 const TRACK_FROM="2026-11-14";
@@ -746,11 +748,22 @@ function renderOverview(R){
     k("Цена записи",allB&&spend?money(spend/allB):"—",!grp0&&chatB&&spend?`по записям из чатов ${money(spend/chatB)}`:`цель ${money(S.target)}`)+
     k(grp0?"Записи с кодом":"Все записи",fmt(allB),grp0?"по объявлениям этого врача":`из чатов: с кодом ${fmt(booked)} · без кода ${fmt(uncB)}`,"key");
   const P=S.perf.map(enrich);
-  $("#groups").innerHTML=GROUPS.filter(g=>inFilter(g.pre[0]+"00")).map(g=>{
+  // «Активные»: группы, где сейчас крутится хотя бы одно объявление; источники без Meta (сайт) — если за период были чаты.
+  // Если в фильтре выбрана конкретная группа, она видна всегда.
+  const one=!!S.doctor&&S.doctor.startsWith("g:");
+  const GS=GROUPS.filter(g=>inFilter(g.pre[0]+"00")).map(g=>{
+    const GC=(S.codes||[]).filter(c=>groupOf(c.code)===g&&c.meta_status&&c.meta_status!=="SOURCE");
+    const act=GC.filter(c=>c.meta_status==="ACTIVE").length;
+    const ld=sum(P.filter(r=>groupOf(r.code)===g),"leads");
+    return{g,GC,act,live:one||act>0||(!GC.length&&ld>0)}});
+  const hidden=GS.filter(x=>!x.live).length,showAll=S.grpMode==="all";
+  document.querySelectorAll("#grpMode button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.m===(showAll?"all":"on")));
+    if(b.dataset.m==="all")b.textContent=hidden?`Все · ещё ${hidden}`:"Все"});
+  const shown=GS.filter(x=>showAll||x.live);
+  $("#groups").innerHTML=!shown.length?`<div class="card"><div class="empty"><b>Активных кампаний нет</b>Нажмите «Все», чтобы увидеть остановленные.</div></div>`:shown.map(({g,GC,act})=>{
     const D=P.filter(r=>groupOf(r.code)===g),sp=sum(D,"spendK"),bk=sum(D,"booked"),ld=sum(D,"leads"),cv=sum(D,"conversations");
     const wa=(S.channels||[]).includes(BRANCH_CODE[g.br]);
     // сколько объявлений группы сейчас крутится в Meta (не зависит от выбранного периода)
-    const GC=(S.codes||[]).filter(c=>groupOf(c.code)===g&&c.meta_status&&c.meta_status!=="SOURCE"),act=GC.filter(c=>c.meta_status==="ACTIVE").length;
     const gst=!GC.length?"":act?`<span class="st on" title="Объявлений в показе сейчас">Активно · ${act} из ${GC.length}</span>`:`<span class="st" title="Ни одно объявление группы сейчас не показывается">Не активна</span>`;
     return `<div class="card doc"><div class="who"><div class="avatar br-${g.br}">${g.name[0]}</div><div><b>${esc(g.name)}</b><small>${esc(g.note)}</small></div></div>${gst}
       ${wa?"":`<span class="flag">WhatsApp филиала ещё не подключён — чаты и записи не считаются</span>`}
@@ -826,7 +839,7 @@ function renderAds(R){
 
 function renderChats(){
   const C=S.chats.filter(c=>inFilter(c.ad_code));
-  $("#chats tbody").innerHTML=C.length?C.map(c=>{const st=c.status_id?stageLabel(c.stage_name,c.status_id).replace(/^[^·]+· /,""):(/^[АБВГ]/.test(c.ad_code)?"CRM не подключён":"Сделки ещё нет");
+  $("#chats tbody").innerHTML=C.length?C.map(c=>{const st=c.status_id?stageLabel(c.stage_name,c.status_id).replace(/^[^·]+· /,""):"Сделки ещё нет";
     const cls=c.booked_at?"booked":Number(c.status_id)===143?"lost":"watch";
     return `<tr><td class="l">${dt(c.first_message_at)}</td>
     <td class="l"><div class="ad">${esc(c.name)}</div><div class="meta"><span class="code">${esc(c.ad_code)}</span> ${esc(c.adset_name||"")}</div></td>
@@ -1095,6 +1108,7 @@ document.querySelectorAll("#presets button").forEach(b=>b.addEventListener("clic
   Object.assign(S,{from:f,to:t,preset:"custom"});store.set("preset","custom");store.set("from",f);store.set("to",t);render();load()}));
 $("#doctor").addEventListener("change",e=>{S.doctor=e.target.value;store.set("doctor",S.doctor);render()});
 $("#refresh").addEventListener("click",load);
+document.querySelectorAll("#grpMode button").forEach(b=>b.addEventListener("click",()=>{S.grpMode=b.dataset.m;store.set("grpMode",S.grpMode);renderOverview(rows())}));
 $("#sortSel").addEventListener("change",e=>{S.sort={k:e.target.value,dir:-1};renderAds(rows())});
 $("#q").addEventListener("input",e=>{S.q=e.target.value;renderAds(rows())});
 document.querySelectorAll("#vfilter button").forEach(b=>b.addEventListener("click",()=>{S.vf=b.dataset.f;document.querySelectorAll("#vfilter button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderAds(rows())}));
