@@ -335,6 +335,9 @@ a.th:hover{transform:scale(1.06);box-shadow:var(--shadow)}
 .rt th:first-child,.rt td:first-child{text-align:left;white-space:normal}.rt tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .rt .ck{display:inline-flex;align-items:center;gap:9px;cursor:pointer}.rt .ck input{width:16px;height:16px;accent-color:var(--accent);margin:0;cursor:pointer}
 .rt .only{margin-left:8px;border:1px solid var(--line);background:none;border-radius:6px;padding:1px 7px;font:inherit;font-size:11px;color:var(--accent);cursor:pointer;opacity:0;transition:opacity .15s}.rt tr:hover .only,.rt .only:focus{opacity:1}
+.hq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}.hq .dim{font-size:12.5px}
+#hTable .rt td.hb{width:34%;min-width:120px}#hTable .hb i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent-2));min-width:0}
+#hTable .rt tr.off .hb i{background:var(--line)}#hTable .rt td.z{color:var(--muted)}
 .rt tr.off td{color:var(--muted);opacity:.5}.rt tr.off td:first-child{opacity:1}.rt tr.off .pct{color:inherit}
 .sfilt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:9px 14px;border-radius:10px;background:var(--accent-soft);font-size:13px}.sfilt button{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:0;font:inherit}
 /* План (текст хранится в базе, классы с префиксом p-) и Продажи */
@@ -469,6 +472,7 @@ body.v-sales #presets button[data-p="today"],body.v-sales #presets button[data-p
       <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/></svg><span class="lbl">План</span></a>
       <a href="#ads" data-v="ads"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">Объявления</span></a>
       <a href="#chats" data-v="chats"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="lbl">Чаты</span><span class="cnt" id="chatCnt" hidden></span></a>
+      <a href="#hours" data-v="hours"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl">По часам</span></a>
       <a href="#report" data-v="report"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="lbl">Отчёт</span></a>
       <a href="#codes" data-v="codes"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span class="lbl">Коды</span></a>
       <a href="#setup" data-v="setup"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lbl">Настройка</span></a>
@@ -577,6 +581,15 @@ body.v-sales #presets button[data-p="today"],body.v-sales #presets button[data-p
         </div>
       </section>
 
+      <section data-view="hours" hidden>
+        <div class="kpis" id="hKpis"></div>
+        <div class="card" style="margin-top:14px">
+          <div class="card-h"><div><h2>Лиды по часам</h2><p class="sub">Сколько новых клиентов написало в WhatsApp в каждый час. «09» — это с 09:00 до 09:59. Отметьте галочками нужные часы — сверху посчитается сумма только за них.</p></div></div>
+          <div class="hq noprint" id="hQuick"><span class="dim">Быстрый выбор:</span><button class="btn" type="button" data-q="0-23">Все часы</button><button class="btn" type="button" data-q="9-17">09:00–18:00</button><button class="btn" type="button" data-q="9-20">09:00–21:00</button><button class="btn" type="button" data-q="21-8">Нерабочее время</button><button class="btn" type="button" data-q="">Снять все</button></div>
+          <div id="hTable"><div class="empty">Загрузка…</div></div>
+          <p class="fnote" id="hNote"></p>
+        </div>
+      </section>
       <section data-view="report" hidden>
         <div class="card rep-bar noprint"><label for="repMonth" style="font-weight:600">Месяц</label><select class="field" id="repMonth" aria-label="Месяц отчёта"></select>
           <button class="btn" id="repPrint" type="button">Печать / PDF</button><span class="dim" style="font-size:12.5px">В окне печати выберите «Сохранить как PDF».</span></div>
@@ -627,7 +640,7 @@ if(!String(S.doctor).includes(":"))S.doctor="";
 const STAGE_NAMES={80710998:"Алматы · Неразобранное",80798278:"Алматы · Новая заявка",80711002:"Алматы · Квалификация",87970354:"Алматы · Нет ответа",87970358:"Алматы · Перезвонить позже",80798370:"Алматы · Записан на прием",87973114:"Алматы · Не пришел — перезапись",142:"Успешно",143:"Нереализовано",89693378:"Шымкент · Неразобранное",89693778:"Шымкент · Лиды",89693782:"Шымкент · Квалификация",89693786:"Шымкент · Записаны на приём",89693790:"Шымкент · Без ответа",89693794:"Шымкент · Отказали",89696238:"Шымкент · Операция болды",89696338:"Шымкент · Келмеді"};
 const TRACK_FROM="2026-11-14";
 const stageLabel=(name,id)=>String(name||STAGE_NAMES[id]||("Этап "+id));
-const TITLES={overview:"Обзор",sales:"Продажи",plan:"План",ads:"Объявления",chats:"Чаты",report:"Отчёт",codes:"Коды",setup:"Настройка"};
+const TITLES={overview:"Обзор",sales:"Продажи",plan:"План",ads:"Объявления",chats:"Чаты",hours:"По часам",report:"Отчёт",codes:"Коды",setup:"Настройка"};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -689,7 +702,7 @@ async function load(){
     if(S.from<TRACK_FROM)notice("","Чаты WhatsApp считаются с 14.11.","Расход, переписки Meta и все записи amoCRM есть и за более ранние дни, а лиды (с кодом и без) и записи из чатов — только с 14.11.");else notice();
   }catch(e){const[t,x]=errorCopy(e);notice("bad",t,x)}
   b.classList.remove("spin");render();if(S.view==="report")loadReport($("#repMonth").value);
-  if(S.view==="sales")loadSales(true);if(S.view==="plan")loadPlan();
+  if(S.view==="sales")loadSales(true);if(S.view==="plan")loadPlan();if(S.view==="hours")loadHours(true);
 }
 
 function trackedDays(){const f=S.from>TRACK_FROM?S.from:TRACK_FROM;return Math.max(0,Math.round((new Date(S.to)-new Date(f))/864e5)+1)}
@@ -1104,9 +1117,44 @@ $("#askForm").addEventListener("submit",e=>{e.preventDefault();ask($("#askQ").va
 $("#askQ").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();ask($("#askQ").value)}});
 $("#askHints").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent)});
 
+// ── лиды по часам (время Алматы, одно для всех филиалов) ──
+const HRS={key:"",data:null,sel:new Set(store.get("hrsSel",[...Array(24).keys()]))};
+const H_BR=[["ALA","Алматы"],["SCO","Ақтау"],["CIT","Шымкент"]];
+const h2=h=>String(h).padStart(2,"0");
+async function loadHours(force){
+  const key=S.from+"|"+S.to;if(!force&&HRS.key===key&&HRS.data){renderHours();return}
+  HRS.key=key;if(!HRS.data)$("#hTable").innerHTML=`<div class="empty">Загрузка…</div>`;
+  try{const{data,error}=await SB.rpc("ad_panel_hourly",{p_from:S.from,p_to:S.to});if(error)throw error;if(HRS.key!==key)return;HRS.data=data||[];renderHours()}
+  catch(e){const[t,x]=errorCopy(e);HRS.data=null;$("#hKpis").innerHTML="";$("#hNote").textContent="";$("#hTable").innerHTML=`<div class="empty"><b>${esc(t)}</b>${esc(x)}</div>`}
+}
+function renderHours(){
+  const D=HRS.data||[],sel=HRS.sel,G={};
+  for(const r of D){const g=G[r.h]||(G[r.h]={});g[r.acc]=Number(r.coded||0)+Number(r.uncoded||0)}
+  const val=(h,a)=>(G[h]||{})[a]||0,rowT=h=>H_BR.reduce((n,[a])=>n+val(h,a),0);
+  const H=[...Array(24).keys()],on=H.filter(h=>sel.has(h)),mx=Math.max(1,...H.map(rowT));
+  const colT=a=>on.reduce((n,h)=>n+val(h,a),0),all=on.reduce((n,h)=>n+rowT(h),0),day=H.reduce((n,h)=>n+rowT(h),0);
+  const days=Math.round((new Date(S.to)-new Date(S.from))/864e5)+1;
+  const span=on.length===24?"все часы":on.length?`${on.length} ${plural(on.length,"час","часа","часов")}`:"часы не выбраны";
+  const k=(l,v,s,cls="")=>`<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $("#hKpis").innerHTML=H_BR.map(([a,n])=>k(n,fmt(colT(a)),all?`${Math.round(colT(a)/all*100)}% выбранного`:span)).join("")
+    +k("Всего лидов",fmt(all),`${span} · за все часы ${fmt(day)}`,"key");
+  const c=n=>`<td${n?"":' class="z"'}>${n?fmt(n):"—"}</td>`;
+  $("#hTable").innerHTML=`<div class="rt-w"><table class="rt"><thead><tr><th><label class="ck"><input type="checkbox" data-h="*"${on.length===24?" checked":""} aria-label="Все часы">Час</label></th>${H_BR.map(([,n])=>`<th>${n}</th>`).join("")}<th>Всего</th><th></th></tr></thead><tbody>`
+    +H.map(h=>{const t=rowT(h);return `<tr${sel.has(h)?"":' class="off"'}><td><label class="ck"><input type="checkbox" data-h="${h}"${sel.has(h)?" checked":""}>${h2(h)}:00–${h2(h)}:59</label></td>${H_BR.map(([a])=>c(val(h,a))).join("")}${c(t)}<td class="hb"><i style="width:${Math.round(t/mx*100)}%"></i></td></tr>`}).join("")
+    +`<tr class="tot"><td>Выбрано: ${span}</td>${H_BR.map(([a])=>`<td>${fmt(colT(a))}</td>`).join("")}<td>${fmt(all)}</td><td></td></tr></tbody></table></div>`;
+  $("#hNote").textContent=`Лид — клиент, который впервые написал в WhatsApp за период (с кодом объявления и без кода), как «Все лиды» в Обзоре. Время Алматы (UTC+5), оно одинаковое для всех трёх городов.`+(days>1?` Период ${days} ${plural(days,"день","дня","дней")}: в каждом часе сумма за все дни.`:"");
+}
+function hoursSet(list){HRS.sel=new Set(list);store.set("hrsSel",[...HRS.sel]);if(HRS.data)renderHours()}
+$("#hTable").addEventListener("change",e=>{const i=e.target.closest("input[data-h]");if(!i)return;
+  if(i.dataset.h==="*")return hoursSet(i.checked?[...Array(24).keys()]:[]);
+  const s=new Set(HRS.sel),h=Number(i.dataset.h);i.checked?s.add(h):s.delete(h);hoursSet([...s])});
+$("#hQuick").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;
+  if(!b.dataset.q)return hoursSet([]);const[a,z]=b.dataset.q.split("-").map(Number),L=[];
+  for(let h=a;;h=(h+1)%24){L.push(h);if(h===z)break}hoursSet(L)});
+
 function show(v){if(!TITLES[v])v="overview";S.view=v;
   document.body.classList.toggle("v-plan",v==="plan");document.body.classList.toggle("v-sales",v==="sales");$("#salesPdf").hidden=v!=="sales";
-  if(v==="plan"&&S.loaded)loadPlan();if(v==="sales"&&S.loaded)loadSales();
+  if(v==="plan"&&S.loaded)loadPlan();if(v==="sales"&&S.loaded)loadSales();if(v==="hours"&&S.loaded)loadHours();
   document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll(".nav a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   $("#pageTitle").textContent=TITLES[v];
