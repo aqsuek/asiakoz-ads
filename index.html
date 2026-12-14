@@ -315,6 +315,18 @@ a.th:hover{transform:scale(1.06);box-shadow:var(--shadow)}
 #pv img,#pv video{display:block;width:100%;max-height:480px;object-fit:contain;background:var(--nav)}
 #pv .cap{color:var(--nav-ink);font-size:12px;padding:8px 12px;text-align:center}
 @media (hover:none){#pv{display:none}}
+/* floating mini-player: stays on screen while you work; drag by the bar, resize from the corner */
+#mp{position:fixed;z-index:70;right:20px;bottom:20px;width:300px;min-width:160px;max-width:calc(100vw - 20px);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.4);touch-action:none}
+#mp[hidden]{display:none}
+#mp .bar{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;background:var(--nav);color:var(--nav-ink);font-size:12px;cursor:grab;user-select:none}
+#mp.drag .bar{cursor:grabbing}
+#mp .bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--on-dark)}
+#mp .bar button,#mp .bar a{flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--nav-ink);font:inherit;font-size:15px;line-height:1;cursor:pointer;text-decoration:none}
+#mp .bar button:hover,#mp .bar a:hover{background:var(--nav-active);color:var(--on-dark)}
+#mp .bar [hidden]{display:none}
+#mp video{display:block;width:100%;height:auto;max-height:calc(100vh - 80px);background:#000}
+#mp .rz{position:absolute;left:0;bottom:0;width:22px;height:22px;cursor:nesw-resize;background:linear-gradient(45deg,rgba(255,255,255,.55) 0 2px,transparent 2px 5px,rgba(255,255,255,.55) 5px 7px,transparent 7px)}
+#mp.drag video,#mp.size video{pointer-events:none}
 </style>
 <style>
 .bd{margin:0 0 12px}.bd-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:5px;font-size:13px}
@@ -444,7 +456,7 @@ body.v-sales #presets button[data-p="today"],body.v-sales #presets button[data-p
   body.v-sales .list .li{padding:5px 0;font-size:11px}
   body.v-sales .fnote{font-size:9.5px}
 }
-@media print{.side,.top,#notice,.noprint,#pv{display:none!important}.app,.main,.content{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
+@media print{.side,.top,#notice,.noprint,#pv,#mp{display:none!important}.app,.main,.content{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
   body{background:#fff!important}.card{box-shadow:none!important;border:0!important;padding:0!important;background:#fff!important}.rt{font-size:11px}#report h2{break-after:avoid}.rt tr{break-inside:avoid}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1209,6 +1221,61 @@ document.addEventListener("change",async e=>{const s=e.target.closest("[data-sta
   });
   document.addEventListener("mouseout",e=>{const th=e.target.closest&&e.target.closest(".th[data-pv]");if(th&&!th.contains(e.relatedTarget))hide()});
   addEventListener("scroll",hide,true);
+})();
+
+// mini-player: click a creative that has a video file -> it plays in a small floating window
+// that stays on top while you keep working. Drag by the bar, resize from the corner (or − / +).
+// ⧉ moves it into the browser's own picture-in-picture, which floats over other apps too.
+// Ctrl/Cmd-click still opens the ad in Meta.
+(function(){
+  const mp=document.createElement("div");mp.id="mp";mp.hidden=true;
+  mp.innerHTML=`<div class="bar"><b></b><button type="button" data-a="sm" title="Меньше" aria-label="Меньше">−</button><button type="button" data-a="lg" title="Больше" aria-label="Больше">+</button><button type="button" data-a="pip" title="Поверх всех окон" aria-label="Поверх всех окон">⧉</button><a target="_blank" rel="noopener" title="Открыть в Meta" aria-label="Открыть в Meta">↗</a><button type="button" data-a="x" title="Закрыть" aria-label="Закрыть">✕</button></div><video controls autoplay playsinline></video><div class="rz" title="Потяните, чтобы изменить размер"></div>`;
+  document.body.appendChild(mp);
+  const v=mp.querySelector("video"),bar=mp.querySelector(".bar"),meta=mp.querySelector(".bar a"),pipBtn=mp.querySelector('[data-a="pip"]');
+  if(!(document.pictureInPictureEnabled&&v.requestPictureInPicture))pipBtn.remove();
+  const MINW=160,maxW=()=>Math.max(MINW,innerWidth-20);
+  let st=Object.assign({w:300,x:null,y:null},store.get("mini_player")||{});
+  function clamp(){const r=mp.getBoundingClientRect();
+    st.x=Math.min(Math.max(0,st.x),Math.max(0,innerWidth-r.width));st.y=Math.min(Math.max(0,st.y),Math.max(0,innerHeight-r.height));}
+  function place(){mp.style.width=Math.min(Math.max(MINW,st.w),maxW())+"px";
+    if(st.x==null){mp.style.left=mp.style.top="";mp.style.right=mp.style.bottom="20px";return}
+    clamp();mp.style.right=mp.style.bottom="auto";mp.style.left=st.x+"px";mp.style.top=st.y+"px";}
+  const save=()=>store.set("mini_player",st);
+  function open(src,poster,title,href){
+    document.getElementById("pv")?.classList.remove("on");
+    mp.querySelector(".bar b").textContent=title||"Видео";
+    if(href){meta.href=href;meta.hidden=false}else meta.hidden=true;
+    v.poster=poster||"";v.src=src;mp.hidden=false;place();v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});}
+  function close(){if(document.pictureInPictureElement===v)document.exitPictureInPicture().catch(()=>{});
+    v.pause();v.removeAttribute("src");v.load();mp.hidden=true;}
+  function grow(k){const r=mp.getBoundingClientRect();const w=Math.min(Math.max(MINW,r.width*k),maxW());
+    // keep the bottom-right corner where it is, like a phone's floating video
+    if(st.x==null){st.w=w;place();save();return}
+    st.x=r.right-w;st.w=w;place();st.y=r.bottom-mp.offsetHeight;place();save();}
+  document.addEventListener("click",e=>{
+    const th=e.target.closest&&e.target.closest(".th[data-vid]");
+    if(!th||!th.dataset.vid||e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
+    e.preventDefault();
+    const row=th.closest(".it,tr,.h,.adcell");const code=row?.querySelector(".code")?.textContent||"";
+    const name=row?.querySelector("b,.ad")?.textContent||"";
+    open(th.dataset.vid,th.dataset.pv,[code,name].filter(Boolean).join(" · "),th.getAttribute("href"));
+  });
+  mp.addEventListener("click",e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;
+    if(a==="x")close();else if(a==="sm")grow(1/1.25);else if(a==="lg")grow(1.25);
+    else if(a==="pip")v.requestPictureInPicture().catch(()=>{});});
+  // drag (bar) and resize (corner) with pointer events: mouse, pen and touch
+  function track(e,cls,onMove){e.preventDefault();const r=mp.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;
+    st.x=r.left;st.y=r.top;st.w=r.width;const b={x:r.left,y:r.top,w:r.width,r:r.right};mp.classList.add(cls);
+    const mv=ev=>{onMove(ev.clientX-sx,ev.clientY-sy,b);place()};
+    const up=()=>{mp.classList.remove(cls);removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);save()};
+    addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);}
+  bar.addEventListener("pointerdown",e=>{if(e.target.closest("button,a")||e.button!==0)return;
+    track(e,"drag",(dx,dy,b)=>{st.x=b.x+dx;st.y=b.y+dy});});
+  mp.querySelector(".rz").addEventListener("pointerdown",e=>{if(e.button!==0)return;
+    // corner is bottom-left: dragging left makes it wider, right edge stays put
+    track(e,"size",(dx,dy,b)=>{const w=Math.min(Math.max(MINW,b.w-dx),maxW());st.w=w;st.x=b.r-w;});});
+  addEventListener("resize",()=>{if(!mp.hidden)place()});
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&!mp.hidden&&!document.querySelector("dialog[open]"))close()});
 })();
 
 show(location.hash.slice(1)||"overview");
