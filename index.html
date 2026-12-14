@@ -117,39 +117,51 @@ button,select,input{font:inherit;color:inherit}
 .gc .gc-h .avatar{width:34px;height:34px;border-radius:11px;font-size:15px}
 .gc .gc-h .gc-t{flex:1;min-width:0}
 .gc .gc-h b{display:block;font-family:var(--f-display);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gc.open .gc-h b{white-space:normal}
 .gc .gc-h .car{flex:none;color:var(--muted);font-style:normal;font-size:15px}
 .gc .gc-note{color:var(--muted);font-size:12px;margin:0}
 .gc .stats{gap:8px 12px}
-.gc.open .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .gc .stats dt{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gc .stats dd{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gc .gc-cpb{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
 .gc .gc-cpb b{color:var(--ink);font-family:var(--f-display)}
-.gc:not(.open){cursor:pointer}
-.gc:not(.open):hover{border-color:var(--accent)}
-.gc.open{grid-column:1/-1}
-.gc.open .stats{max-width:560px}
-.gs{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:2px}
+.gc{cursor:pointer}
+.gc:hover,.gc.sel{border-color:var(--accent)}
+.gd{border:1px solid var(--line);padding:0;border-radius:18px;width:min(1000px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.gd[open]{display:flex;flex-direction:column}
+.gd::backdrop{background:rgba(6,14,18,.6)}
+.gd-h{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex:none}
+.gd-h .gd-t{flex:1;min-width:0}.gd-h b{display:block;font-family:var(--f-display);font-weight:600;font-size:18px}
+.gd-x{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;cursor:pointer}
+.gd-x:hover{background:var(--sunk)}
+.gd-b{padding:16px 20px 20px;overflow:auto;display:flex;flex-direction:column;gap:14px;min-height:0}
+.gd-b .gc-note{color:var(--muted);font-size:12.5px;margin:0}
+.gd-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0}
+.gd-k div{background:var(--sunk);border-radius:12px;padding:10px 12px;min-width:0}
+.gd-k dt{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-k dd{margin:3px 0 0;font-family:var(--f-display);font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-hint{font-size:12px;color:var(--muted)}
+.gs{display:flex;flex-direction:column;gap:8px}
+.gs-set{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gs-set.on{border-color:var(--accent)}
 .gs-head,.gs-row,.ga-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,92px);gap:10px;align-items:center;padding:9px 8px}
+  .gs-head{padding-left:9px;padding-right:9px}
 .gs-head{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-bottom:4px}
 .gs-head span:not(:first-child),.gs-row>.n,.ga-row>.n{text-align:right;white-space:nowrap}
-.gs-row{cursor:pointer;border-top:1px solid var(--line);font-weight:600;outline-offset:-2px}
+.gs-row{cursor:pointer;font-weight:600;outline-offset:-2px;padding-top:12px;padding-bottom:12px}
 .gs-row:hover{background:var(--sunk)}
 .gs-row .nm,.ga-row .nm{display:flex;align-items:center;gap:8px;min-width:0}
 .gs-row .nm .car{flex:none;color:var(--muted);font-style:normal;font-size:14px;width:14px}
 .gs-row .nm small,.ga-row .nm small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
 .gs-row .nm>div,.ga-row .nm>div{min-width:0}
 .gs-row .nm>div>span,.ga-row .nm>div>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ga-row{padding-left:28px;font-size:13px;background:var(--sunk)}
-.ga-row+.ga-row{border-top:1px solid var(--line)}
+.ga-row{padding-left:30px;font-size:13px;background:var(--sunk);border-top:1px solid var(--line)}
 .gs-empty{padding:12px 8px;color:var(--muted);font-size:13px}
 @media (max-width:820px){.gs-head{display:none}
   .gs-head,.gs-row,.ga-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 6px}
   .gs-row .nm,.ga-row .nm{grid-column:1/-1}.ga-row{padding-left:8px}
   .gs-row>.n,.ga-row>.n{text-align:left;font-size:12px}
   .gs-row>.n::before,.ga-row>.n::before{content:attr(data-l);display:block;font-size:9.5px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis}}
-@media (max-width:520px){.gc.open .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.gd{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;margin:0}.gd-k{grid-template-columns:repeat(3,minmax(0,1fr))}.gd-b{padding:14px}.gd-h{padding:12px 14px}}
 .st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.55}
 .st.on{color:var(--good)}.st.on::before{opacity:1;box-shadow:0 0 0 3px var(--good-soft)}
@@ -537,6 +549,7 @@ body.v-sales #presets button[data-p="today"],body.v-sales #presets button[data-p
         <div class="kpis" id="kpis"></div>
         <div class="grp-bar"><span class="group-h" style="margin:0">Кампании</span><div class="seg" id="grpMode" role="group" aria-label="Какие кампании показывать"><button type="button" data-m="on">Активные</button><button type="button" data-m="all">Все</button></div></div>
         <div class="groups" id="groups"></div>
+        <dialog id="gdlg" class="gd" aria-label="Группы и объявления кампании"></dialog>
         <div class="card"><h2>Воронка</h2><p class="sub">От переписки до записи на приём</p><div class="funnel funnel-h" id="funnel"></div></div>
         <div class="card">
           <div class="card-h"><div><h2>По дням</h2><p class="sub">Расход и записи за выбранный период</p></div>
@@ -820,6 +833,7 @@ function renderOverview(R){
     if(b.dataset.m==="all")b.textContent=hidden?`Все · ещё ${hidden}`:"Все"});
   const shown=GS.filter(x=>showAll||x.live);
   if(!S.gSets)S.gSets=new Set();
+  let dlg="";
   $("#groups").innerHTML=!shown.length?`<div class="card"><div class="empty"><b>Активных кампаний нет</b>Нажмите «Все», чтобы увидеть остановленные.</div></div>`:shown.map(({g,GC,act})=>{
     const D=P.filter(r=>groupOf(r.code)===g),sp=sum(D,"spendK"),bk=sum(D,"booked"),ld=sum(D,"leads"),cv=sum(D,"conversations");
     const wa=(S.channels||[]).includes(BRANCH_CODE[g.br]);
@@ -827,7 +841,6 @@ function renderOverview(R){
     const gst=!GC.length?"":act?`<span class="st on" title="Объявлений в показе сейчас">Активно · ${act} из ${GC.length}</span>`:`<span class="st" title="Ни одно объявление группы сейчас не показывается">Не активна</span>`;
     const open=S.gOpen===g.id;
     const cpbT=bk?money(sp/bk):"записей пока нет";
-    let body="";
     if(open){
       // группы объявлений → объявления; те же правила показа, что и в таблице «Объявления»
       const A=D.filter(r=>r.spendK>0||r.leads>0||isActive(r.code)||isPending(r.code));
@@ -835,19 +848,26 @@ function renderOverview(R){
       const dash='<span class="dim">—</span>';
       const nums=(spK,c,l,bkd)=>`<span class="n" data-l="Расход">${money(spK)}</span><span class="n" data-l="Переписки">${fmt(c)}</span><span class="n" data-l="С кодом">${fmt(l)}</span><span class="n" data-l="Записались">${fmt(bkd)}</span><span class="n" data-l="Цена записи">${bkd?money(spK/bkd):dash}</span>`;
       const sets=[...m.entries()].map(([n,L])=>({n,L,sp:sum(L,"spendK"),on:L.filter(r=>isActive(r.code)).length})).sort((x,y)=>(y.on>0)-(x.on>0)||y.sp-x.sp);
-      body=`<p class="gc-note">${esc(g.note)}</p>
-      <div><div class="share-l"><span>Чаты с кодом от переписок</span><span>${cv?Math.min(100,Math.round(ld/cv*100)):0}%</span></div><div class="share"><i style="width:${cv?Math.min(100,ld/cv*100):0}%"></i></div></div>
+      const one1=sets.length===1;
+      dlg=`<header class="gd-h"><div class="avatar br-${g.br}">${g.name[0]}</div><div class="gd-t"><b>${esc(g.name)}</b>${gst}</div><button type="button" class="gd-x" data-close aria-label="Закрыть">✕</button></header>
+      <div class="gd-b"><p class="gc-note">${esc(g.note)}</p>
+      <dl class="gd-k"><div><dt>Расход</dt><dd>${money(sp)}</dd></div><div><dt>Переписки</dt><dd>${fmt(cv)}</dd></div><div><dt>С кодом</dt><dd>${fmt(ld)}</dd></div><div><dt>Записались</dt><dd>${fmt(bk)}</dd></div><div><dt>Цена записи</dt><dd>${bk?money(sp/bk):"—"}</dd></div></dl>
+      <div class="gd-hint">${sets.length} ${plural(sets.length,"группа","группы","групп")} объявлений. Нажмите на группу, чтобы увидеть её объявления.</div>
       <div class="gs">`+(!sets.length?`<div class="gs-empty">За этот период у кампании нет объявлений с расходом, чатами или в показе.</div>`:
         `<div class="gs-head"><span>Группа объявлений</span><span>Расход</span><span>Переписки</span><span>С кодом</span><span>Записались</span><span>Цена записи</span></div>`+
-        sets.map(x=>{const key=g.id+"|"+x.n,so=S.gSets.has(key);
-          return `<div class="gs-row" data-s="${esc(key)}" tabindex="0" role="button" aria-expanded="${so}"><div class="nm"><i class="car">${so?"▾":"▸"}</i><div><span>${esc(x.n)}</span><small>${x.on?`<span class="st on">Активно: ${x.on}</span>`:`<span class="st">Выключено</span>`} · ${x.L.length} ${plural(x.L.length,"объявление","объявления","объявлений")}</small></div></div>${nums(x.sp,sum(x.L,"conversations"),sum(x.L,"leads"),sum(x.L,"booked"))}</div>`+
-            (so?[...x.L].sort((p,q)=>isActive(q.code)-isActive(p.code)||q.spendK-p.spendK).map(r=>`<div class="ga-row"><div class="nm">${thumb(r.code)}<div><span>${esc(r.name)}</span><small><span class="code">${esc(r.code)}</span> ${stBadge(statusOf(r.code))}</small></div></div>${nums(r.spendK,r.conversations,r.leads,r.booked)}</div>`).join(""):"")}).join(""))+`</div>`;
+        sets.map(x=>{const key=g.id+"|"+x.n,so=one1||S.gSets.has(key);
+          return `<div class="gs-set${so?" on":""}"><div class="gs-row" data-s="${esc(key)}" tabindex="0" role="button" aria-expanded="${so}"><div class="nm"><i class="car">${so?"▾":"▸"}</i><div><span>${esc(x.n)}</span><small>${x.on?`<span class="st on">Активно: ${x.on}</span>`:`<span class="st">Выключено</span>`} · ${x.L.length} ${plural(x.L.length,"объявление","объявления","объявлений")}</small></div></div>${nums(x.sp,sum(x.L,"conversations"),sum(x.L,"leads"),sum(x.L,"booked"))}</div>`+
+            (so?[...x.L].sort((p,q)=>isActive(q.code)-isActive(p.code)||q.spendK-p.spendK).map(r=>`<div class="ga-row"><div class="nm">${thumb(r.code)}<div><span>${esc(r.name)}</span><small><span class="code">${esc(r.code)}</span> ${stBadge(statusOf(r.code))}</small></div></div>${nums(r.spendK,r.conversations,r.leads,r.booked)}</div>`).join(""):"")+`</div>`}).join(""))+`</div></div>`;
     }
-    return `<div class="card doc gc${open?" open":""}" data-g="${esc(g.id)}"><div class="gc-h" tabindex="0" role="button" aria-expanded="${open}" title="${open?"Свернуть":"Показать группы и объявления"}"><div class="avatar br-${g.br}">${g.name[0]}</div><div class="gc-t"><b>${esc(g.name)}</b>${gst}</div><i class="car">${open?"▾":"▸"}</i></div>
+    return `<div class="card doc gc${open?" sel":""}" data-g="${esc(g.id)}"><div class="gc-h" tabindex="0" role="button" aria-haspopup="dialog" title="Показать группы и объявления"><div class="avatar br-${g.br}">${g.name[0]}</div><div class="gc-t"><b>${esc(g.name)}</b>${gst}</div><i class="car">›</i></div>
       ${wa?"":`<span class="flag">WhatsApp филиала ещё не подключён — чаты и записи не считаются</span>`}
       <dl class="stats"><div><dt>Расход</dt><dd>${money(sp)}</dd></div><div><dt>Переписки</dt><dd>${fmt(cv)}</dd></div>
       <div><dt>С кодом</dt><dd>${fmt(ld)}</dd></div><div><dt>Записались</dt><dd>${fmt(bk)}</dd></div></dl>
-      <div class="gc-cpb"><span>Цена записи</span><b>${cpbT}</b></div>${body}</div>`}).join("");
+      <div class="gc-cpb"><span>Цена записи</span><b>${cpbT}</b></div></div>`}).join("");
+  // группы и объявления выбранной кампании — в отдельном окне, карточки остаются на месте
+  const gd=$("#gdlg");
+  if(dlg){const st0=gd.querySelector(".gd-b")?.scrollTop||0;gd.innerHTML=dlg;if(!gd.open){gd.showModal();document.documentElement.style.overflow="hidden"}else gd.querySelector(".gd-b").scrollTop=st0}
+  else if(gd.open)gd.close();
   // воронка — только объявления с кодом: иначе переписки объявлений без кода занижают проценты
   const st=[["Переписки в Meta",convC],["Написали текст шаблона",leads],["Записан на приём",booked]];
   $("#funnel").innerHTML=st.map(([t,n],i)=>{const prev=i?st[i-1][1]:0;const w=convC?(n?Math.max(2,n/convC*100):0):0;
@@ -1231,17 +1251,15 @@ $("#sortSel").addEventListener("change",e=>{S.sort={k:e.target.value,dir:-1};ren
 $("#q").addEventListener("input",e=>{S.q=e.target.value;renderAds(rows())});
 document.querySelectorAll("#vfilter button").forEach(b=>b.addEventListener("click",()=>{S.vf=b.dataset.f;document.querySelectorAll("#vfilter button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderAds(rows())}));
 document.querySelectorAll("#sfilter button").forEach(b=>b.addEventListener("click",()=>{S.sf=b.dataset.f;document.querySelectorAll("#sfilter button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderAds(rows())}));
-const groupsClick=e=>{if(e.target.closest("a"))return;
-  const sr=e.target.closest(".gs-row");
-  if(sr){const k=sr.dataset.s;S.gSets.has(k)?S.gSets.delete(k):S.gSets.add(k);renderOverview(rows());return true}
-  const card=e.target.closest(".gc");if(!card)return;
-  if(card.classList.contains("open")&&!e.target.closest(".gc-h"))return;
-  const id=card.dataset.g;S.gOpen=S.gOpen===id?null:id;renderOverview(rows());
-  if(S.gOpen)document.querySelector(`.gc[data-g="${CSS.escape(id)}"]`)?.scrollIntoView({block:"nearest",behavior:"smooth"});return true};
-$("#groups").addEventListener("click",groupsClick);
-$("#groups").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;if(!e.target.matches(".gc-h,.gs-row"))return;e.preventDefault();
-  const sel=e.target.matches(".gs-row")?`.gs-row[data-s="${CSS.escape(e.target.dataset.s)}"]`:`.gc[data-g="${CSS.escape(e.target.closest(".gc").dataset.g)}"] .gc-h`;
-  if(groupsClick(e))document.querySelector(sel)?.focus()});
+const openGroup=id=>{S.gOpen=id;renderOverview(rows())};
+$("#groups").addEventListener("click",e=>{if(e.target.closest("a"))return;const c=e.target.closest(".gc");if(c)openGroup(c.dataset.g)});
+$("#groups").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".gc-h")){e.preventDefault();openGroup(e.target.closest(".gc").dataset.g)}});
+const gdSet=el=>{const k=el.dataset.s;S.gSets.has(k)?S.gSets.delete(k):S.gSets.add(k);renderOverview(rows());$("#gdlg").querySelector(`.gs-row[data-s="${CSS.escape(k)}"]`)?.focus()};
+$("#gdlg").addEventListener("click",e=>{if(e.target.closest("a"))return;
+  if(e.target===e.currentTarget||e.target.closest("[data-close]")){e.currentTarget.close();return}
+  const sr=e.target.closest(".gs-row");if(sr)gdSet(sr)});
+$("#gdlg").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".gs-row")){e.preventDefault();gdSet(e.target)}});
+$("#gdlg").addEventListener("close",()=>{document.documentElement.style.overflow="";if(S.gOpen){S.gOpen=null;renderOverview(rows())}});
 const toggleGrp=tr=>{if(!S.open)S.open=new Set();const k=tr.dataset.key;S.open.has(k)?S.open.delete(k):S.open.add(k);renderAds(rows())};
 $("#ads tbody").addEventListener("click",e=>{if(e.target.closest("a"))return;const tr=e.target.closest("tr.grp");if(tr)toggleGrp(tr)});
 $("#ads tbody").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const tr=e.target.closest("tr.grp");if(tr){e.preventDefault();toggleGrp(tr)}});
